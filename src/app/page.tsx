@@ -1,6 +1,7 @@
 import { CalendarCheck2, Link2, MessageCircle } from "lucide-react";
 import { BrandMark } from "@/components/brand-mark";
 import { CreateEventForm } from "@/components/create-event-form";
+import { Footer } from "@/components/footer";
 import { Badge } from "@/components/ui/badge";
 
 export default function HomePage() {
@@ -73,6 +74,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <Footer className="mt-auto pt-8" />
     </main>
   );
 }

@@ -1,6 +1,12 @@
-# CrewDate
+<p align="center">
+  <img src="./src/app/icon.svg" alt="CrewDate icon" width="72" height="72" />
+</p>
 
-**Find when everyone's available — zero login, built for friend groups.**
+<h1 align="center">CrewDate</h1>
+
+<p align="center">
+  <strong>Find when everyone's available — zero login, built for friend groups.</strong>
+</p>
 
 CrewDate replaces messy WhatsApp polls with one shareable link. Friends mark any mix of individual days and date ranges when they're available, and CrewDate instantly ranks the best overlapping dates, shows who's in vs. who's missing, and formats a one-tap summary ready to paste into WhatsApp.
 
@@ -189,3 +195,7 @@ Original product and architecture specs live in the repository root:
 - [HLD.md](./HLD.md) — High-Level Design
 - [LLD.md](./LLD.md) — Low-Level Design
 - [AGENTS.md](./AGENTS.md) — Coding Agent Guidelines & Build Plan
+
+---
+
+Built with ❤️ by [Kaushik Chowdhury](https://github.com/Kaushik105).

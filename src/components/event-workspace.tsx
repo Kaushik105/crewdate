@@ -8,6 +8,7 @@ import {
   type DuplicateConflict,
 } from "@/components/availability-form";
 import { BrandMark } from "@/components/brand-mark";
+import { Footer } from "@/components/footer";
 import { HostBanner } from "@/components/host-banner";
 import {
   PinUnlockModal,
@@ -243,6 +244,8 @@ export function EventWorkspace({
           }
         />
       </div>
+
+      <Footer />
 
       <WhatsAppCopyButton
         slug={data.event.slug}
