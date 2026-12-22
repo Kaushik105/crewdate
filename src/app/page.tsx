@@ -11,18 +11,17 @@ export default function HomePage() {
         <Badge variant="mint">Zero login</Badge>
       </header>
 
-      <section className="mb-7">
-        <h1 className="font-display text-[clamp(1.55rem,6.9vw,3rem)] sm:text-5xl font-bold leading-[1.12] tracking-tight text-ink">
+      <section className="mb-7 text-center sm:text-left">
+        <h1 className="font-display text-[clamp(1.85rem,8.4vw,3rem)] sm:text-5xl font-bold leading-[1.1] tracking-tight text-ink">
           <span className="whitespace-nowrap">Find when everyone&apos;s</span>
           <br />
-          <span className="mt-1.5 inline-block rounded-lg border-2 border-ink bg-brutal-yellow px-2.5 py-0.5 shadow-[3px_3px_0px_0px_#111111] -rotate-1">
+          <span className="mt-2 inline-block rounded-lg border-[3px] sm:border-2 border-ink bg-brutal-yellow px-3 py-0.5 shadow-[3px_3px_0px_0px_#111111] -rotate-1">
             available.
           </span>
         </h1>
-        <p className="mt-4 max-w-lg text-base sm:text-lg font-medium leading-relaxed text-ink-muted">
-          Ditch messy WhatsApp polls. Friends pick the days or ranges
-          they&apos;re available, and CrewDate instantly ranks the best dates
-          to meet.
+        <p className="mx-auto sm:mx-0 mt-3.5 max-w-md text-sm sm:text-base font-semibold leading-snug text-ink/80">
+          Ditch messy WhatsApp polls. Drop your dates, get the best day in
+          seconds.
         </p>
       </section>
 
