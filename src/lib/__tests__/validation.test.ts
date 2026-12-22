@@ -3,7 +3,8 @@ import {
   createAvailabilitySchema,
   createEventSchema,
   pinSchema,
-  validateDateRangeBounds,
+  updateAvailabilitySchema,
+  validateDatesBounds,
 } from "@/lib/validation";
 
 describe("validation schemas", () => {
@@ -33,46 +34,60 @@ describe("validation schemas", () => {
     expect(pinSchema.safeParse("12ab").success).toBe(false);
   });
 
-  test("enforces date range bounds accurately", () => {
+  test("enforces dates array bounds accurately", () => {
     const now = new Date(Date.UTC(2026, 11, 22, 12, 0, 0));
 
     expect(
-      validateDateRangeBounds("2026-12-21", "2026-12-25", now).valid
+      validateDatesBounds(["2026-12-21", "2026-12-25"], now).valid
     ).toBe(true); // yesterday buffer allowed
     expect(
-      validateDateRangeBounds("2026-12-20", "2026-12-25", now).valid
+      validateDatesBounds(["2026-12-20", "2026-12-25"], now).valid
     ).toBe(false); // too far in past
-    expect(
-      validateDateRangeBounds("2026-12-28", "2026-12-27", now).valid
-    ).toBe(false); // reversed range
-    expect(
-      validateDateRangeBounds("2026-12-22", "2027-03-21", now).valid
-    ).toBe(true); // exactly 90 days inclusive
-    expect(
-      validateDateRangeBounds("2026-12-22", "2027-03-22", now).valid
-    ).toBe(false); // 91 days exceeds max
+    expect(validateDatesBounds([], now).valid).toBe(false);
+
+    const ninety = Array.from({ length: 90 }, (_, i) => {
+      const dt = new Date(Date.UTC(2026, 11, 22 + i));
+      return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(
+        2,
+        "0"
+      )}-${String(dt.getUTCDate()).padStart(2, "0")}`;
+    });
+    expect(validateDatesBounds(ninety, now).valid).toBe(true);
+
+    const ninetyOne = [...ninety, "2027-03-22"];
+    expect(validateDatesBounds(ninetyOne, now).valid).toBe(false);
   });
 
-  test("normalizes optional empty or omitted PIN to undefined", () => {
+  test("deduplicates, sorts dates, and handles empty or omitted PIN", () => {
     const emptyRes = createAvailabilitySchema.safeParse({
       name: "Rahul",
-      startDate: "2026-12-24",
-      endDate: "2026-12-28",
+      dates: ["2026-12-30", "2026-12-26", "2026-12-30"],
       pin: "",
     });
     expect(emptyRes.success).toBe(true);
     if (emptyRes.success) {
       expect(emptyRes.data.pin).toBeUndefined();
+      expect(emptyRes.data.dates).toEqual(["2026-12-26", "2026-12-30"]);
     }
 
     const omittedRes = createAvailabilitySchema.safeParse({
       name: "Amit",
-      startDate: "2026-12-24",
-      endDate: "2026-12-28",
+      dates: ["2026-12-28"],
     });
     expect(omittedRes.success).toBe(true);
     if (omittedRes.success) {
       expect(omittedRes.data.pin).toBeUndefined();
+      expect(omittedRes.data.dates).toEqual(["2026-12-28"]);
     }
+
+    expect(
+      createAvailabilitySchema.safeParse({ name: "Empty", dates: [] }).success
+    ).toBe(false);
+
+    expect(
+      updateAvailabilitySchema.safeParse({
+        dates: ["2026-12-29", "2026-12-25"],
+      }).success
+    ).toBe(true);
   });
 });

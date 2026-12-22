@@ -4,6 +4,7 @@ import { getDb } from "@/db";
 import { availabilities, events } from "@/db/schema";
 import { setEditCookie } from "@/lib/cookies";
 import { generateRandomToken, hashPin, sha256Hex } from "@/lib/crypto";
+import { normalizeDates } from "@/lib/dates";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import {
   createAvailabilitySchema,
@@ -124,16 +125,14 @@ export async function POST(
       .values({
         eventId: event.id,
         name: parsed.data.name.trim(),
-        startDate: parsed.data.startDate,
-        endDate: parsed.data.endDate,
+        dates: parsed.data.dates,
         editTokenHash,
         pinHash,
       })
       .returning({
         id: availabilities.id,
         name: availabilities.name,
-        startDate: availabilities.startDate,
-        endDate: availabilities.endDate,
+        dates: availabilities.dates,
         pinHash: availabilities.pinHash,
       });
 
@@ -142,8 +141,7 @@ export async function POST(
         participant: {
           id: inserted.id,
           name: inserted.name,
-          startDate: inserted.startDate,
-          endDate: inserted.endDate,
+          dates: normalizeDates(inserted.dates),
           hasPin: inserted.pinHash !== null,
         },
       },

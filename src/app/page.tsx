@@ -15,12 +15,13 @@ export default function HomePage() {
         <h1 className="font-display text-[2.15rem] sm:text-5xl font-bold leading-[1.06] tracking-tight text-ink">
           Find when everyone&apos;s{" "}
           <span className="inline-block rounded-lg border-2 border-ink bg-brutal-yellow px-2 py-0.5 shadow-[3px_3px_0px_0px_#111111] -rotate-1">
-            in town.
+            available.
           </span>
         </h1>
         <p className="mt-4 max-w-lg text-base sm:text-lg font-medium leading-relaxed text-ink-muted">
-          Ditch messy WhatsApp polls. Friends drag one date range and CrewDate
-          instantly ranks the best days to meet.
+          Ditch messy WhatsApp polls. Friends pick the days or ranges
+          they&apos;re available, and CrewDate instantly ranks the best dates
+          to meet.
         </p>
       </section>
 

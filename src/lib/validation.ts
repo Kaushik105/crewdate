@@ -2,12 +2,12 @@ import { z } from "zod";
 import {
   addDays,
   getTodayUTCYMD,
-  inclusiveDayCount,
   isValidYMD,
+  normalizeDates,
 } from "@/lib/dates";
 
 export const MAX_PARTICIPANTS_PER_EVENT = 50;
-export const MAX_RANGE_DAYS = 90;
+export const MAX_SELECTED_DATES = 90;
 export const MAX_FUTURE_DAYS = 365;
 export const MAX_PIN_ATTEMPTS = 5;
 export const PIN_LOCKOUT_MINUTES = 15;
@@ -46,15 +46,23 @@ export const createEventSchema = z.object({
     .transform((val) => (val && val.length > 0 ? val : undefined)),
 });
 
-export function validateDateRangeBounds(
-  startDate: string,
-  endDate: string,
+export function validateDatesBounds(
+  dates: string[],
   referenceNow: Date = new Date()
-): { valid: true } | { valid: false; message: string } {
-  if (endDate < startDate) {
+): { valid: true; normalized: string[] } | { valid: false; message: string } {
+  const normalized = normalizeDates(dates);
+
+  if (normalized.length === 0) {
     return {
       valid: false,
-      message: "End date must be on or after the start date.",
+      message: "Select at least 1 date.",
+    };
+  }
+
+  if (normalized.length > MAX_SELECTED_DATES) {
+    return {
+      valid: false,
+      message: `You can select up to ${MAX_SELECTED_DATES} dates.`,
     };
   }
 
@@ -62,54 +70,51 @@ export function validateDateRangeBounds(
   const yesterday = addDays(today, -1);
   const maxDate = addDays(today, MAX_FUTURE_DAYS);
 
-  if (startDate < yesterday) {
-    return {
-      valid: false,
-      message: "Start date cannot be in the past.",
-    };
+  for (const d of normalized) {
+    if (d < yesterday) {
+      return {
+        valid: false,
+        message: "Selected dates cannot be in the past.",
+      };
+    }
+    if (d > maxDate) {
+      return {
+        valid: false,
+        message: `Dates must be within the next ${MAX_FUTURE_DAYS} days.`,
+      };
+    }
   }
 
-  if (endDate > maxDate) {
-    return {
-      valid: false,
-      message: `Dates must be within the next ${MAX_FUTURE_DAYS} days.`,
-    };
-  }
-
-  if (inclusiveDayCount(startDate, endDate) > MAX_RANGE_DAYS) {
-    return {
-      valid: false,
-      message: `Range cannot exceed ${MAX_RANGE_DAYS} days.`,
-    };
-  }
-
-  return { valid: true };
+  return { valid: true, normalized };
 }
 
-export const createAvailabilitySchema = z
-  .object({
-    name: z
-      .string()
-      .trim()
-      .min(2, "Name must be at least 2 characters.")
-      .max(30, "Name must be 30 characters or fewer."),
-    startDate: dateStringSchema,
-    endDate: dateStringSchema,
-    pin: z
-      .union([pinSchema, z.literal(""), z.null()])
-      .optional()
-      .transform((val) => (val && val.length > 0 ? val : undefined)),
-  })
-  .superRefine((data, ctx) => {
-    const result = validateDateRangeBounds(data.startDate, data.endDate);
+export const datesArraySchema = z
+  .array(dateStringSchema)
+  .min(1, "Select at least 1 date")
+  .max(MAX_SELECTED_DATES, "You can select up to 90 dates")
+  .transform((arr) => normalizeDates(arr))
+  .superRefine((normalized, ctx) => {
+    const result = validateDatesBounds(normalized);
     if (!result.valid) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         message: result.message,
-        path: ["endDate"],
       });
     }
   });
+
+export const createAvailabilitySchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, "Name must be at least 2 characters.")
+    .max(30, "Name must be 30 characters or fewer."),
+  dates: datesArraySchema,
+  pin: z
+    .union([pinSchema, z.literal(""), z.null()])
+    .optional()
+    .transform((val) => (val && val.length > 0 ? val : undefined)),
+});
 
 export const updateAvailabilitySchema = z
   .object({
@@ -119,15 +124,13 @@ export const updateAvailabilitySchema = z
       .min(2, "Name must be at least 2 characters.")
       .max(30, "Name must be 30 characters or fewer.")
       .optional(),
-    startDate: dateStringSchema.optional(),
-    endDate: dateStringSchema.optional(),
+    dates: datesArraySchema.optional(),
     pin: z.union([pinSchema, z.null()]).optional(),
   })
   .refine(
     (data) =>
       data.name !== undefined ||
-      data.startDate !== undefined ||
-      data.endDate !== undefined ||
+      data.dates !== undefined ||
       data.pin !== undefined,
     { message: "Provide at least one field to update." }
   );

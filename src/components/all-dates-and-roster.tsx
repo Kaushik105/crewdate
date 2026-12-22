@@ -11,7 +11,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { formatDateRange } from "@/lib/dates";
+import { formatCompressedRanges, formatDateRange } from "@/lib/dates";
 import type { OverlapSpan } from "@/lib/overlap";
 import type { SanitizedParticipant } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -129,8 +129,8 @@ export function AllDatesAndRoster({
                           </span>
                         )}
                       </div>
-                      <p className="mt-0.5 text-sm font-semibold text-ink-muted">
-                        {formatDateRange(person.startDate, person.endDate)}
+                      <p className="mt-0.5 text-sm font-semibold text-ink-muted break-words">
+                        {formatCompressedRanges(person.dates)}
                       </p>
                     </div>
 

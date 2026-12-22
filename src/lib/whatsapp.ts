@@ -83,7 +83,7 @@ export function buildWhatsAppInvite(params: {
     lines.push(description.trim());
   }
   lines.push("");
-  lines.push("Drop the dates you're in town (takes 10 seconds, no login):");
+  lines.push("Mark the dates you're available (takes 10 seconds, no login):");
   lines.push(eventUrl);
   return lines.join("\n");
 }

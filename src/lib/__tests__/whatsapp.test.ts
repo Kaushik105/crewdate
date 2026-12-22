@@ -82,11 +82,11 @@ describe("whatsapp message formatter", () => {
   test("builds invite copy with optional note", () => {
     const invite = buildWhatsAppInvite({
       title: "Winter Break Match",
-      description: "Drop your dates in town",
+      description: "Drop the dates you're available",
       eventUrl: "https://crewdate.app/e/k9x2m7pq4z",
     });
     expect(invite).toContain("*Winter Break Match*");
-    expect(invite).toContain("Drop your dates in town");
+    expect(invite).toContain("Drop the dates you're available");
     expect(invite).toContain("https://crewdate.app/e/k9x2m7pq4z");
   });
 });

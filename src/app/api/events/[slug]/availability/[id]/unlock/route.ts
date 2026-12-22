@@ -4,6 +4,7 @@ import { getDb } from "@/db";
 import { availabilities, events } from "@/db/schema";
 import { setEditCookie } from "@/lib/cookies";
 import { generateRandomToken, sha256Hex, verifyPin } from "@/lib/crypto";
+import { normalizeDates } from "@/lib/dates";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import {
   MAX_PIN_ATTEMPTS,
@@ -70,8 +71,7 @@ export async function POST(
     .select({
       id: availabilities.id,
       name: availabilities.name,
-      startDate: availabilities.startDate,
-      endDate: availabilities.endDate,
+      dates: availabilities.dates,
       pinHash: availabilities.pinHash,
       pinFailedAttempts: availabilities.pinFailedAttempts,
       pinLockedUntil: availabilities.pinLockedUntil,
@@ -185,8 +185,7 @@ export async function POST(
     participant: {
       id: row.id,
       name: row.name,
-      startDate: row.startDate,
-      endDate: row.endDate,
+      dates: normalizeDates(row.dates),
       hasPin: true,
     },
   });

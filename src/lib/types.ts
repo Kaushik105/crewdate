@@ -3,8 +3,7 @@ import type { OverlapSpan } from "@/lib/overlap";
 export interface SanitizedParticipant {
   id: string;
   name: string;
-  startDate: string; // "YYYY-MM-DD"
-  endDate: string; // "YYYY-MM-DD"
+  dates: string[]; // sorted, deduplicated "YYYY-MM-DD"[]
   hasPin: boolean;
 }
 

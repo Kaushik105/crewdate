@@ -20,7 +20,7 @@ export async function generateMetadata(context: {
       title: `${payload.event.title} — CrewDate`,
       description:
         payload.event.description ??
-        "Drop the dates you're in town and find the best day to meet.",
+        "Pick the dates you're available and find the best day to meet.",
     };
   } catch {
     return { title: "CrewDate" };

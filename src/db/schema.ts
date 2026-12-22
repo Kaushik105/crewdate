@@ -3,7 +3,6 @@ import {
   uuid,
   varchar,
   text,
-  date,
   integer,
   timestamp,
   uniqueIndex,
@@ -30,9 +29,8 @@ export const availabilities = pgTable(
       .notNull()
       .references(() => events.id, { onDelete: "cascade" }),
     name: varchar("name", { length: 40 }).notNull(),
-    // Drizzle mode: 'string' guarantees pure "YYYY-MM-DD" strings, never JS Date objects
-    startDate: date("start_date", { mode: "string" }).notNull(),
-    endDate: date("end_date", { mode: "string" }).notNull(),
+    // Sorted, deduplicated pure "YYYY-MM-DD" strings (text[] avoids driver Date conversion)
+    dates: text("dates").array().notNull(),
     editTokenHash: varchar("edit_token_hash", { length: 64 }).notNull(),
     pinHash: text("pin_hash"), // format: "saltHex:derivedKeyHex" or null
     pinFailedAttempts: integer("pin_failed_attempts").default(0).notNull(),

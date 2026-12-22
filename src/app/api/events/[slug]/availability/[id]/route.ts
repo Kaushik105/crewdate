@@ -9,11 +9,11 @@ import {
   readHostToken,
 } from "@/lib/cookies";
 import { hashPin, safeEqualHex, sha256Hex } from "@/lib/crypto";
+import { normalizeDates } from "@/lib/dates";
 import {
   slugSchema,
   updateAvailabilitySchema,
   uuidSchema,
-  validateDateRangeBounds,
 } from "@/lib/validation";
 
 function isUniqueViolation(err: unknown): boolean {
@@ -66,8 +66,7 @@ export async function PATCH(
     .select({
       id: availabilities.id,
       name: availabilities.name,
-      startDate: availabilities.startDate,
-      endDate: availabilities.endDate,
+      dates: availabilities.dates,
       editTokenHash: availabilities.editTokenHash,
       pinHash: availabilities.pinHash,
     })
@@ -93,12 +92,10 @@ export async function PATCH(
     );
   }
 
-  const nextStart = parsed.data.startDate ?? existing.startDate;
-  const nextEnd = parsed.data.endDate ?? existing.endDate;
-  const boundsCheck = validateDateRangeBounds(nextStart, nextEnd);
-  if (!boundsCheck.valid) {
-    return NextResponse.json({ error: boundsCheck.message }, { status: 400 });
-  }
+  const nextDates =
+    parsed.data.dates !== undefined
+      ? parsed.data.dates
+      : normalizeDates(existing.dates);
 
   const nextName =
     parsed.data.name !== undefined ? parsed.data.name.trim() : existing.name;
@@ -137,8 +134,7 @@ export async function PATCH(
       .update(availabilities)
       .set({
         name: nextName,
-        startDate: nextStart,
-        endDate: nextEnd,
+        dates: nextDates,
         pinHash: nextPinHash,
         updatedAt: new Date(),
       })
@@ -146,8 +142,7 @@ export async function PATCH(
       .returning({
         id: availabilities.id,
         name: availabilities.name,
-        startDate: availabilities.startDate,
-        endDate: availabilities.endDate,
+        dates: availabilities.dates,
         pinHash: availabilities.pinHash,
       });
 
@@ -155,8 +150,7 @@ export async function PATCH(
       participant: {
         id: updated.id,
         name: updated.name,
-        startDate: updated.startDate,
-        endDate: updated.endDate,
+        dates: normalizeDates(updated.dates),
         hasPin: updated.pinHash !== null,
       },
     });

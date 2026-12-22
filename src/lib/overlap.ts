@@ -1,14 +1,14 @@
 import {
   dayIndexToDateString,
   isWeekend,
+  normalizeDates,
   parseDateToDayIndex,
 } from "@/lib/dates";
 
-export interface ParticipantRange {
+export interface ParticipantAvailability {
   id: string;
   name: string;
-  startDate: string; // "YYYY-MM-DD"
-  endDate: string; // "YYYY-MM-DD"
+  dates: string[]; // "YYYY-MM-DD"[]
 }
 
 export interface OverlapSpan {
@@ -34,7 +34,7 @@ interface RawSpan {
  * with the EXACT SAME set of available participants.
  */
 export function computeOverlapSpans(
-  participants: ParticipantRange[]
+  participants: ParticipantAvailability[]
 ): OverlapSpan[] {
   if (participants.length === 0) return [];
 
@@ -43,9 +43,9 @@ export function computeOverlapSpans(
   const dayMap = new Map<number, string[]>();
 
   for (const participant of participants) {
-    const startDay = parseDateToDayIndex(participant.startDate);
-    const endDay = parseDateToDayIndex(participant.endDate);
-    for (let day = startDay; day <= endDay; day++) {
+    const uniqueDates = normalizeDates(participant.dates);
+    for (const dateStr of uniqueDates) {
+      const day = parseDateToDayIndex(dateStr);
       let bucket = dayMap.get(day);
       if (!bucket) {
         bucket = [];

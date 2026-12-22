@@ -1,14 +1,19 @@
 import { describe, expect, test } from "bun:test";
 import {
   addDays,
+  compressDatesToRanges,
   dayIndexToDateString,
   expandDateRange,
+  expandRange,
+  formatCompactRange,
+  formatCompressedRanges,
   formatDateRange,
   formatShortDate,
   inclusiveDayCount,
   isValidYMD,
   isWeekend,
   localDateToYMD,
+  normalizeDates,
   parseDateToDayIndex,
   ymdToLocalDate,
 } from "@/lib/dates";
@@ -35,25 +40,70 @@ describe("dates utilities", () => {
   });
 
   test("detects weekends accurately", () => {
-    // 2026-12-26 is Saturday, 2026-12-27 is Sunday, 2026-12-28 is Monday
     expect(isWeekend("2026-12-25")).toBe(false);
     expect(isWeekend("2026-12-26")).toBe(true);
     expect(isWeekend("2026-12-27")).toBe(true);
     expect(isWeekend("2026-12-28")).toBe(false);
   });
 
-  test("computes inclusive day count and expands ranges", () => {
-    expect(inclusiveDayCount("2026-12-28", "2026-12-28")).toBe(1);
-    expect(inclusiveDayCount("2026-12-30", "2027-01-02")).toBe(4);
-    expect(expandDateRange("2026-12-30", "2027-01-02")).toEqual([
+  test("normalizes, expands (including reverse order), and compresses dates", () => {
+    expect(
+      normalizeDates(["2026-12-26", "2026-12-21", "2026-12-26", "2026-12-22"])
+    ).toEqual(["2026-12-21", "2026-12-22", "2026-12-26"]);
+
+    // Reverse order range expansion works identically
+    expect(expandRange("2027-01-02", "2026-12-30")).toEqual([
       "2026-12-30",
       "2026-12-31",
       "2027-01-01",
       "2027-01-02",
     ]);
+
+    expect(inclusiveDayCount("2026-12-28", "2026-12-28")).toBe(1);
+    expect(expandDateRange("2026-12-30", "2027-01-02")).toHaveLength(4);
+
+    const mixed = [
+      "2026-12-21",
+      "2026-12-22",
+      "2026-12-23",
+      "2026-12-26",
+      "2026-12-29",
+      "2026-12-30",
+      "2026-12-31",
+      "2026-12-23", // duplicate should be ignored
+    ];
+    expect(compressDatesToRanges(mixed)).toEqual([
+      { start: "2026-12-21", end: "2026-12-23" },
+      { start: "2026-12-26", end: "2026-12-26" },
+      { start: "2026-12-29", end: "2026-12-31" },
+    ]);
+    expect(compressDatesToRanges([])).toEqual([]);
   });
 
-  test("formats single dates and ranges cleanly", () => {
+  test("formats compact and compressed ranges with optional truncation", () => {
+    expect(formatCompactRange("2026-12-26", "2026-12-26")).toBe("Dec 26");
+    expect(formatCompactRange("2026-12-21", "2026-12-23")).toBe("Dec 21–23");
+    expect(formatCompactRange("2026-12-30", "2027-01-02")).toBe(
+      "Dec 30 – Jan 2"
+    );
+
+    const mixed = [
+      "2026-12-21",
+      "2026-12-22",
+      "2026-12-23",
+      "2026-12-26",
+      "2026-12-29",
+      "2026-12-30",
+      "2026-12-31",
+    ];
+    expect(formatCompressedRanges(mixed)).toBe("Dec 21–23, Dec 26, Dec 29–31");
+    expect(formatCompressedRanges(mixed, 2)).toBe(
+      "Dec 21–23, Dec 26 +1 more"
+    );
+    expect(formatCompressedRanges([])).toBe("");
+  });
+
+  test("formats single dates and span ranges cleanly", () => {
     expect(formatShortDate("2026-12-27")).toBe("Dec 27");
     expect(formatShortDate("2026-12-27", { withWeekday: true })).toBe(
       "Sun, Dec 27"

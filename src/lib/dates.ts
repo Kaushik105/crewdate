@@ -27,6 +27,11 @@ const SHORT_WEEKDAYS = [
 
 const YMD_REGEX = /^(\d{4})-(\d{2})-(\d{2})$/;
 
+export interface CompressedDateRange {
+  start: string; // "YYYY-MM-DD"
+  end: string; // "YYYY-MM-DD"
+}
+
 /**
  * Validate that a string is a real Gregorian calendar date in YYYY-MM-DD format.
  * Rejects impossible dates like "2026-02-30" or "2026-13-01".
@@ -95,6 +100,92 @@ export function addDays(dateStr: string, offset: number): string {
 }
 
 /**
+ * Deduplicate and sort an array of YYYY-MM-DD strings ascending.
+ */
+export function normalizeDates(dates: string[]): string[] {
+  return Array.from(new Set(dates)).sort();
+}
+
+/**
+ * Return inclusive YYYY-MM-DD array from min(a, b) to max(a, b).
+ * Handles reversed order gracefully.
+ */
+export function expandRange(a: string, b: string): string[] {
+  const dayA = parseDateToDayIndex(a);
+  const dayB = parseDateToDayIndex(b);
+  const start = Math.min(dayA, dayB);
+  const end = Math.max(dayA, dayB);
+  const out: string[] = [];
+  for (let day = start; day <= end; day++) {
+    out.push(dayIndexToDateString(day));
+  }
+  return out;
+}
+
+/**
+ * Merge consecutive calendar days into contiguous { start, end } spans.
+ * Example: ["2026-12-21","2026-12-22","2026-12-23","2026-12-26"]
+ *       -> [{ start: "2026-12-21", end: "2026-12-23" }, { start: "2026-12-26", end: "2026-12-26" }]
+ */
+export function compressDatesToRanges(dates: string[]): CompressedDateRange[] {
+  const sorted = normalizeDates(dates);
+  if (sorted.length === 0) return [];
+
+  const groups: Array<{ startDay: number; endDay: number }> = [];
+  for (const dateStr of sorted) {
+    const day = parseDateToDayIndex(dateStr);
+    const prev = groups[groups.length - 1];
+    if (prev && day === prev.endDay + 1) {
+      prev.endDay = day;
+    } else {
+      groups.push({ startDay: day, endDay: day });
+    }
+  }
+
+  return groups.map((g) => ({
+    start: dayIndexToDateString(g.startDay),
+    end: dayIndexToDateString(g.endDay),
+  }));
+}
+
+/**
+ * Format a compact span label for chips, status bars, and roster rows:
+ * - Single day: "Dec 26"
+ * - Same month: "Dec 21–23"
+ * - Cross month: "Dec 30 – Jan 2"
+ */
+export function formatCompactRange(start: string, end: string): string {
+  if (start === end) {
+    return formatShortDate(start);
+  }
+  const [sy, sm, sd] = start.split("-").map(Number);
+  const [ey, em, ed] = end.split("-").map(Number);
+  if (sy === ey && sm === em) {
+    return `${SHORT_MONTHS[sm - 1]} ${sd}–${ed}`;
+  }
+  return `${SHORT_MONTHS[sm - 1]} ${sd} – ${SHORT_MONTHS[em - 1]} ${ed}`;
+}
+
+/**
+ * Format a participant's dates as compact compressed ranges:
+ * e.g. "Dec 21–23, Dec 26, Dec 29–31" (or truncated with "+N more").
+ */
+export function formatCompressedRanges(
+  dates: string[],
+  maxGroups?: number
+): string {
+  const ranges = compressDatesToRanges(dates);
+  if (ranges.length === 0) return "";
+  const formatted = ranges.map((r) => formatCompactRange(r.start, r.end));
+  if (maxGroups !== undefined && maxGroups > 0 && formatted.length > maxGroups) {
+    const visible = formatted.slice(0, maxGroups).join(", ");
+    const remaining = formatted.length - maxGroups;
+    return `${visible} +${remaining} more`;
+  }
+  return formatted.join(", ");
+}
+
+/**
  * Convert a react-day-picker local Date object to a pure "YYYY-MM-DD" string
  * using LOCAL year/month/day (never .toISOString()).
  */
@@ -159,11 +250,5 @@ export function formatDateRange(startDate: string, endDate: string): string {
  * Expand a start..end inclusive range into pure YYYY-MM-DD strings.
  */
 export function expandDateRange(startDate: string, endDate: string): string[] {
-  const start = parseDateToDayIndex(startDate);
-  const end = parseDateToDayIndex(endDate);
-  const out: string[] = [];
-  for (let day = start; day <= end; day++) {
-    out.push(dayIndexToDateString(day));
-  }
-  return out;
+  return expandRange(startDate, endDate);
 }

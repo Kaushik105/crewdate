@@ -16,7 +16,10 @@ export const ModalOverlay = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Overlay
     ref={ref}
-    className={cn("fixed inset-0 z-50 bg-ink/55 backdrop-blur-[1px]", className)}
+    className={cn(
+      "fixed inset-0 z-50 bg-ink/55 backdrop-blur-[1px] animate-modal-overlay-in",
+      className
+    )}
     {...props}
   />
 ));
@@ -28,22 +31,24 @@ export const ModalContent = React.forwardRef<
 >(({ className, children, ...props }, ref) => (
   <ModalPortal>
     <ModalOverlay />
-    <DialogPrimitive.Content
-      ref={ref}
-      className={cn(
-        "fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 max-h-[88vh] overflow-y-auto brutal-card bg-canvas p-5 sm:p-6 animate-modal-pop focus:outline-none",
-        className
-      )}
-      {...props}
-    >
-      {children}
-      <DialogPrimitive.Close
-        aria-label="Close"
-        className="absolute right-3.5 top-3.5 inline-flex h-10 w-10 items-center justify-center rounded-lg border-2 border-ink bg-surface text-ink shadow-[2px_2px_0px_0px_#111111] brutal-press cursor-pointer hover:bg-brutal-cream"
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
+      <DialogPrimitive.Content
+        ref={ref}
+        className={cn(
+          "pointer-events-auto relative w-full max-w-md max-h-[85vh] overflow-y-auto brutal-card bg-canvas p-5 sm:p-6 animate-modal-fade-scale focus:outline-none",
+          className
+        )}
+        {...props}
       >
-        <X className="h-4 w-4" strokeWidth={2.75} />
-      </DialogPrimitive.Close>
-    </DialogPrimitive.Content>
+        {children}
+        <DialogPrimitive.Close
+          aria-label="Close"
+          className="absolute right-3.5 top-3.5 inline-flex h-10 w-10 items-center justify-center rounded-lg border-2 border-ink bg-surface text-ink shadow-[2px_2px_0px_0px_#111111] brutal-press cursor-pointer hover:bg-brutal-cream"
+        >
+          <X className="h-4 w-4" strokeWidth={2.75} />
+        </DialogPrimitive.Close>
+      </DialogPrimitive.Content>
+    </div>
   </ModalPortal>
 ));
 ModalContent.displayName = "ModalContent";

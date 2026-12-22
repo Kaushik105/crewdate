@@ -119,7 +119,7 @@ export function CreateEventForm() {
             name="description"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            placeholder="Drop your dates in town"
+            placeholder="Drop the dates you're available"
             maxLength={140}
             rows={2}
             className="min-h-[76px]"

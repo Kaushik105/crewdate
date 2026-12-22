@@ -5,7 +5,7 @@ import { ToastProvider } from "@/components/ui/toast";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "CrewDate — Find When Everyone's In Town",
+  title: "CrewDate — Find When Everyone's Available",
   description:
     "Zero-login date-range overlap finder for friend groups. Share one link, lock in your dates, and copy the best days straight to WhatsApp.",
 };

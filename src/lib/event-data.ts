@@ -4,6 +4,7 @@ import { getDb } from "@/db";
 import { availabilities, events } from "@/db/schema";
 import { readEditCookie, readHostToken } from "@/lib/cookies";
 import { safeEqualHex, sha256Hex } from "@/lib/crypto";
+import { normalizeDates } from "@/lib/dates";
 import { computeOverlapSpans } from "@/lib/overlap";
 import type { EventPayload, SanitizedParticipant } from "@/lib/types";
 
@@ -30,8 +31,7 @@ export async function getEventPayloadBySlug(
     .select({
       id: availabilities.id,
       name: availabilities.name,
-      startDate: availabilities.startDate,
-      endDate: availabilities.endDate,
+      dates: availabilities.dates,
       editTokenHash: availabilities.editTokenHash,
       pinHash: availabilities.pinHash,
     })
@@ -62,8 +62,7 @@ export async function getEventPayloadBySlug(
   const participants: SanitizedParticipant[] = rows.map((row) => ({
     id: row.id,
     name: row.name,
-    startDate: row.startDate,
-    endDate: row.endDate,
+    dates: normalizeDates(row.dates ?? []),
     hasPin: row.pinHash !== null,
   }));
 

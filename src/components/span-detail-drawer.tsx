@@ -29,7 +29,7 @@ function useIsMobile() {
   const [isMobile, setIsMobile] = React.useState(true);
 
   React.useEffect(() => {
-    const mq = window.matchMedia("(max-width: 639px)");
+    const mq = window.matchMedia("(max-width: 767px)");
     setIsMobile(mq.matches);
     const handler = (event: MediaQueryListEvent) => setIsMobile(event.matches);
     mq.addEventListener("change", handler);

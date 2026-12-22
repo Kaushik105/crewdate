@@ -24,7 +24,7 @@ import {
 } from "@/components/ui/modal";
 import { useToast } from "@/components/ui/toast";
 import { WhatsAppCopyButton } from "@/components/whatsapp-copy-button";
-import { formatDateRange } from "@/lib/dates";
+import { formatCompressedRanges } from "@/lib/dates";
 import { computeOverlapSpans, type OverlapSpan } from "@/lib/overlap";
 import type { EventPayload, SanitizedParticipant } from "@/lib/types";
 
@@ -296,7 +296,7 @@ export function EventWorkspace({
                       {person.name}
                     </p>
                     <p className="text-xs font-semibold text-ink-muted">
-                      {formatDateRange(person.startDate, person.endDate)}
+                      {formatCompressedRanges(person.dates, 3)}
                     </p>
                   </div>
                   {person.hasPin ? (
