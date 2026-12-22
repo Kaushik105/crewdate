@@ -12,9 +12,10 @@ export default function HomePage() {
       </header>
 
       <section className="mb-7">
-        <h1 className="font-display text-[2.15rem] sm:text-5xl font-bold leading-[1.06] tracking-tight text-ink">
-          Find when everyone&apos;s{" "}
-          <span className="inline-block rounded-lg border-2 border-ink bg-brutal-yellow px-2 py-0.5 shadow-[3px_3px_0px_0px_#111111] -rotate-1">
+        <h1 className="font-display text-[clamp(1.55rem,6.9vw,3rem)] sm:text-5xl font-bold leading-[1.12] tracking-tight text-ink">
+          <span className="whitespace-nowrap">Find when everyone&apos;s</span>
+          <br />
+          <span className="mt-1.5 inline-block rounded-lg border-2 border-ink bg-brutal-yellow px-2.5 py-0.5 shadow-[3px_3px_0px_0px_#111111] -rotate-1">
             available.
           </span>
         </h1>
