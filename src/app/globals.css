@@ -1,0 +1,301 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #fffdf5;
+  --color-canvas-dot: #e5e0d5;
+  --color-surface: #ffffff;
+  --color-ink: #111111;
+  --color-ink-muted: #52504a;
+  --color-brutal-yellow: #ffe500;
+  --color-brutal-mint: #7bf1a8;
+  --color-brutal-lavender: #c4b5fd;
+  --color-brutal-sky: #7dd3fc;
+  --color-brutal-coral: #ff6b6b;
+  --color-brutal-cream: #f5f0e1;
+
+  --font-display: "Space Grotesk Variable", "Space Grotesk", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: #fffdf5;
+    color: #111111;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-image: radial-gradient(#e5e0d5 1.25px, transparent 1.25px);
+    background-size: 24px 24px;
+    font-family: var(--font-sans);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  *:focus-visible {
+    outline: 3px solid #111111;
+    outline-offset: 2px;
+  }
+}
+
+/* Signature Neo-Brutalist utilities */
+.brutal-card {
+  border: 3px solid #111111;
+  border-radius: 12px;
+  box-shadow: 4px 4px 0px 0px #111111;
+}
+
+.brutal-card-sm {
+  border: 2px solid #111111;
+  border-radius: 10px;
+  box-shadow: 3px 3px 0px 0px #111111;
+}
+
+.brutal-press {
+  transition:
+    transform 100ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 100ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 120ms ease;
+}
+
+.brutal-press:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 0px 0px 0px 0px #111111;
+}
+
+@media (hover: hover) {
+  .brutal-lift:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: 5px 5px 0px 0px #111111;
+  }
+
+  .brutal-btn-lift:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0px 0px #111111;
+  }
+}
+
+/* react-day-picker Neo-Brutalist range styling (fits cleanly at 375px) */
+.crewdate-calendar {
+  width: 100%;
+  --rdp-cell-size: 40px;
+}
+
+.crewdate-calendar .rdp-root {
+  width: 100%;
+  --rdp-accent-color: #ffe500;
+  --rdp-accent-background-color: #fff3a1;
+}
+
+.crewdate-calendar .rdp-months {
+  width: 100%;
+  max-width: 100%;
+}
+
+.crewdate-calendar .rdp-month {
+  width: 100%;
+}
+
+.crewdate-calendar .rdp-month_caption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  margin-bottom: 8px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+  color: #111111;
+}
+
+.crewdate-calendar .rdp-nav {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 44px;
+  pointer-events: none;
+}
+
+.crewdate-calendar .rdp-button_previous,
+.crewdate-calendar .rdp-button_next {
+  pointer-events: auto;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border: 2px solid #111111;
+  border-radius: 8px;
+  box-shadow: 2px 2px 0px 0px #111111;
+  color: #111111;
+  cursor: pointer;
+  transition: transform 100ms ease, box-shadow 100ms ease;
+}
+
+.crewdate-calendar .rdp-button_previous:active:not(:disabled),
+.crewdate-calendar .rdp-button_next:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 0px 0px 0px 0px #111111;
+}
+
+.crewdate-calendar .rdp-button_previous:disabled,
+.crewdate-calendar .rdp-button_next:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.crewdate-calendar .rdp-month_grid {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 4px;
+  table-layout: fixed;
+}
+
+.crewdate-calendar .rdp-weekday {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #52504a;
+  padding-bottom: 6px;
+  text-align: center;
+}
+
+.crewdate-calendar .rdp-day {
+  padding: 0;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.crewdate-calendar .rdp-day_button {
+  width: 100%;
+  min-width: 36px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 0.9rem;
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background: transparent;
+  color: #111111;
+  cursor: pointer;
+  transition: background-color 100ms ease, border-color 100ms ease;
+}
+
+@media (hover: hover) {
+  .crewdate-calendar .rdp-day:not(.rdp-disabled):not(.rdp-selected) .rdp-day_button:hover {
+    background: #f5f0e1;
+    border-color: #111111;
+  }
+}
+
+.crewdate-calendar .rdp-today:not(.rdp-selected) .rdp-day_button {
+  border-color: #111111;
+  border-style: dashed;
+}
+
+.crewdate-calendar .rdp-disabled .rdp-day_button {
+  color: #b4afa3;
+  cursor: not-allowed;
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+
+.crewdate-calendar .rdp-outside .rdp-day_button {
+  color: #a19c90;
+  opacity: 0.55;
+}
+
+.crewdate-calendar .rdp-range_middle .rdp-day_button {
+  background: #fff199;
+  color: #111111;
+  border-radius: 0px;
+  border-top: 2px solid #111111;
+  border-bottom: 2px solid #111111;
+}
+
+.crewdate-calendar .rdp-range_start .rdp-day_button,
+.crewdate-calendar .rdp-range_end .rdp-day_button {
+  background: #ffe500;
+  color: #111111;
+  border: 2px solid #111111;
+  font-weight: 800;
+  position: relative;
+  z-index: 1;
+}
+
+.crewdate-calendar .rdp-range_start:not(.rdp-range_end) .rdp-day_button {
+  border-top-right-radius: 0px;
+  border-bottom-right-radius: 0px;
+}
+
+.crewdate-calendar .rdp-range_end:not(.rdp-range_start) .rdp-day_button {
+  border-top-left-radius: 0px;
+  border-bottom-left-radius: 0px;
+}
+
+.crewdate-calendar .rdp-range_start.rdp-range_end .rdp-day_button {
+  border-radius: 8px;
+  box-shadow: 2px 2px 0px 0px #111111;
+}
+
+/* Reduced motion respect */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Toast entrance */
+@keyframes brutal-pop-in {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 14px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+.animate-brutal-pop {
+  animation: brutal-pop-in 180ms cubic-bezier(0.2, 0.9, 0.3, 1.15) forwards;
+}
+
+@keyframes modal-pop-in {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+.animate-modal-pop {
+  animation: modal-pop-in 160ms cubic-bezier(0.2, 0.9, 0.3, 1.1) forwards;
+}
