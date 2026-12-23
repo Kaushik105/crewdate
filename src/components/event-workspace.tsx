@@ -1,13 +1,15 @@
 "use client";
 
 import * as React from "react";
-import { KeyRound, Lock, ShieldCheck, Users } from "lucide-react";
+import { KeyRound, Lock, Pencil, ShieldCheck, Users } from "lucide-react";
 import { AllDatesAndRoster } from "@/components/all-dates-and-roster";
 import {
   AvailabilityForm,
   type DuplicateConflict,
 } from "@/components/availability-form";
 import { BrandMark } from "@/components/brand-mark";
+import { ConfirmDeleteModal } from "@/components/confirm-delete-modal";
+import { EditEventModal } from "@/components/edit-event-modal";
 import { Footer } from "@/components/footer";
 import { HostBanner } from "@/components/host-banner";
 import {
@@ -49,6 +51,9 @@ export function EventWorkspace({
   );
   const [unlockOpen, setUnlockOpen] = React.useState(false);
   const [pickerOpen, setPickerOpen] = React.useState(false);
+  const [editEventOpen, setEditEventOpen] = React.useState(false);
+  const [confirmDeleteTarget, setConfirmDeleteTarget] =
+    React.useState<SanitizedParticipant | null>(null);
 
   const myParticipant = React.useMemo(() => {
     if (!data.viewer.myParticipantId) return null;
@@ -132,6 +137,10 @@ export function EventWorkspace({
         toast(body?.error ?? "Could not delete entry.", "error");
         return;
       }
+      setConfirmDeleteTarget(null);
+      if (data.viewer.myParticipantId === participant.id) {
+        setEditing(false);
+      }
       handleDeletedLocal(participant.id);
     } catch {
       toast("Network error while deleting.", "error");
@@ -181,9 +190,22 @@ export function EventWorkspace({
       </header>
 
       <div className="mb-5">
-        <h1 className="font-display text-3xl sm:text-4xl font-bold leading-[1.08] tracking-tight text-ink break-words">
-          {data.event.title}
-        </h1>
+        <div className="flex items-start justify-between gap-3">
+          <h1 className="font-display text-3xl sm:text-4xl font-bold leading-[1.08] tracking-tight text-ink break-words min-w-0">
+            {data.event.title}
+          </h1>
+          {data.viewer.isHost && (
+            <button
+              type="button"
+              onClick={() => setEditEventOpen(true)}
+              aria-label="Edit event name and note"
+              className="mt-1 inline-flex shrink-0 items-center gap-1.5 rounded-lg border-2 border-ink bg-surface px-2.5 py-1.5 font-display text-xs font-bold text-ink shadow-[2px_2px_0px_0px_#111111] brutal-press cursor-pointer hover:bg-brutal-yellow"
+            >
+              <Pencil className="h-3.5 w-3.5" strokeWidth={2.5} />
+              <span>Edit</span>
+            </button>
+          )}
+        </div>
         {data.event.description && (
           <p className="mt-2 text-base font-medium leading-relaxed text-ink-muted break-words">
             {data.event.description}
@@ -207,7 +229,7 @@ export function EventWorkspace({
           editing={editing}
           onEditingChange={setEditing}
           onSaved={handleSaved}
-          onDeleted={handleDeletedLocal}
+          onRequestDelete={setConfirmDeleteTarget}
           onConflict={handleConflict}
           onOpenExistingPicker={() => setPickerOpen(true)}
         />
@@ -234,7 +256,7 @@ export function EventWorkspace({
           myParticipantId={data.viewer.myParticipantId}
           deletingId={deletingId}
           onSelectSpan={(span, rank) => setSelectedSpan({ span, rank })}
-          onDeleteParticipant={handleDeleteParticipant}
+          onDeleteParticipant={setConfirmDeleteTarget}
           onUnlockParticipant={(person) =>
             openUnlock({
               id: person.id,
@@ -271,6 +293,33 @@ export function EventWorkspace({
         open={unlockOpen}
         onOpenChange={setUnlockOpen}
         onUnlocked={handleUnlocked}
+      />
+
+      <EditEventModal
+        event={data.event}
+        open={editEventOpen}
+        onOpenChange={setEditEventOpen}
+        onUpdated={(updatedEvent) => {
+          setData((prev) => ({ ...prev, event: updatedEvent }));
+          toast("Event details updated!", "success");
+        }}
+      />
+
+      <ConfirmDeleteModal
+        target={confirmDeleteTarget}
+        isSelf={confirmDeleteTarget?.id === data.viewer.myParticipantId}
+        deleting={
+          confirmDeleteTarget !== null &&
+          deletingId === confirmDeleteTarget.id
+        }
+        onOpenChange={(open) => {
+          if (!open) setConfirmDeleteTarget(null);
+        }}
+        onConfirm={() => {
+          if (confirmDeleteTarget) {
+            void handleDeleteParticipant(confirmDeleteTarget);
+          }
+        }}
       />
 
       <Modal open={pickerOpen} onOpenChange={setPickerOpen}>

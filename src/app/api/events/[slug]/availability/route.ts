@@ -1,9 +1,15 @@
-import { and, count, eq, sql } from "drizzle-orm";
+import { and, count, eq, isNull, sql } from "drizzle-orm";
+import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { availabilities, events } from "@/db/schema";
-import { setEditCookie } from "@/lib/cookies";
-import { generateRandomToken, hashPin, sha256Hex } from "@/lib/crypto";
+import { readHostToken, setEditCookie } from "@/lib/cookies";
+import {
+  generateRandomToken,
+  hashPin,
+  safeEqualHex,
+  sha256Hex,
+} from "@/lib/crypto";
 import { normalizeDates } from "@/lib/dates";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import {
@@ -61,7 +67,12 @@ export async function POST(
 
   const db = getDb();
   const [event] = await db
-    .select({ id: events.id, slug: events.slug })
+    .select({
+      id: events.id,
+      slug: events.slug,
+      adminTokenHash: events.adminTokenHash,
+      hostParticipantId: events.hostParticipantId,
+    })
     .from(events)
     .where(eq(events.slug, slug))
     .limit(1);
@@ -135,6 +146,24 @@ export async function POST(
         dates: availabilities.dates,
         pinHash: availabilities.pinHash,
       });
+
+    // If the verified host is submitting their own entry and no host participant
+    // is linked yet, link it so unlocking their PIN on another device grants Host too.
+    if (!event.hostParticipantId) {
+      const cookieStore = await cookies();
+      const hostToken = readHostToken(cookieStore, slug);
+      const isHostCookieValid =
+        hostToken !== null &&
+        safeEqualHex(sha256Hex(hostToken), event.adminTokenHash);
+      if (isHostCookieValid) {
+        await db
+          .update(events)
+          .set({ hostParticipantId: inserted.id })
+          .where(
+            and(eq(events.id, event.id), isNull(events.hostParticipantId))
+          );
+      }
+    }
 
     const response = NextResponse.json(
       {

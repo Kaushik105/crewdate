@@ -1,8 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Check, Copy, KeyRound, ShieldCheck, X } from "lucide-react";
-import { hostClaimStorageKey } from "@/components/create-event-form";
+import { Check, Copy, ShieldCheck, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useToast } from "@/components/ui/toast";
@@ -24,18 +23,7 @@ export function HostBanner({
 }) {
   const { toast } = useToast();
   const [dismissed, setDismissed] = React.useState(false);
-  const [hostClaimPath, setHostClaimPath] = React.useState<string | null>(null);
   const [copiedInvite, setCopiedInvite] = React.useState(false);
-  const [copiedHostLink, setCopiedHostLink] = React.useState(false);
-
-  React.useEffect(() => {
-    try {
-      const saved = window.sessionStorage.getItem(hostClaimStorageKey(slug));
-      if (saved) setHostClaimPath(saved);
-    } catch {
-      // Ignore storage access errors
-    }
-  }, [slug]);
 
   if (invalidHostParam && !isHost) {
     return (
@@ -59,19 +47,6 @@ export function HostBanner({
       setTimeout(() => setCopiedInvite(false), 1800);
     } else {
       toast("Couldn't copy automatically — copy the URL bar.", "error");
-    }
-  }
-
-  async function handleCopyHostLink() {
-    if (!hostClaimPath) return;
-    const fullUrl = `${window.location.origin}${hostClaimPath}`;
-    const ok = await copyTextToClipboard(fullUrl);
-    if (ok) {
-      setCopiedHostLink(true);
-      toast("Private host link copied — keep it secret!", "info");
-      setTimeout(() => setCopiedHostLink(false), 1800);
-    } else {
-      toast("Couldn't copy automatically.", "error");
     }
   }
 
@@ -120,27 +95,6 @@ export function HostBanner({
             </>
           )}
         </Button>
-
-        {hostClaimPath && (
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={handleCopyHostLink}
-            className="w-full sm:w-auto"
-          >
-            {copiedHostLink ? (
-              <>
-                <Check className="h-4 w-4" strokeWidth={3} />
-                Host Link Copied!
-              </>
-            ) : (
-              <>
-                <KeyRound className="h-4 w-4" strokeWidth={2.5} />
-                Copy Private Host Link
-              </>
-            )}
-          </Button>
-        )}
       </div>
     </Card>
   );

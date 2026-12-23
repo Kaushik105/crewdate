@@ -49,7 +49,7 @@ export function AvailabilityForm({
   editing,
   onEditingChange,
   onSaved,
-  onDeleted,
+  onRequestDelete,
   onConflict,
   onOpenExistingPicker,
 }: {
@@ -59,7 +59,7 @@ export function AvailabilityForm({
   editing: boolean;
   onEditingChange: (editing: boolean) => void;
   onSaved: (participant: SanitizedParticipant, isUpdate: boolean) => void;
-  onDeleted: (deletedId: string) => void;
+  onRequestDelete: (participant: SanitizedParticipant) => void;
   onConflict: (conflict: DuplicateConflict) => void;
   onOpenExistingPicker: () => void;
 }) {
@@ -74,7 +74,6 @@ export function AvailabilityForm({
     null
   );
   const [submitting, setSubmitting] = React.useState(false);
-  const [deleting, setDeleting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
 
   const todayLocal = React.useMemo(() => {
@@ -402,34 +401,6 @@ export function AvailabilityForm({
     }
   }
 
-  async function handleDeleteMine() {
-    if (!myParticipant) return;
-    setDeleting(true);
-    setError(null);
-    try {
-      const res = await fetch(
-        `/api/events/${encodeURIComponent(
-          slug
-        )}/availability/${encodeURIComponent(myParticipant.id)}`,
-        { method: "DELETE" }
-      );
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        setError(data?.error ?? "Could not remove your entry.");
-        setDeleting(false);
-        return;
-      }
-      onDeleted(myParticipant.id);
-      onEditingChange(false);
-      setName("");
-      setPin("");
-      handleClearAll();
-    } catch {
-      setError("Network error. Please try again.");
-      setDeleting(false);
-    }
-  }
-
   return (
     <Card className="p-4 sm:p-6">
       <div className="mb-4 flex items-center justify-between gap-2">
@@ -617,7 +588,7 @@ export function AvailabilityForm({
           type="submit"
           size="lg"
           className="w-full"
-          disabled={submitting || deleting}
+          disabled={submitting}
         >
           {submitting ? (
             <>
@@ -637,11 +608,11 @@ export function AvailabilityForm({
             variant="coral"
             size="sm"
             className="w-full"
-            disabled={deleting || submitting}
-            onClick={handleDeleteMine}
+            disabled={submitting}
+            onClick={() => onRequestDelete(myParticipant)}
           >
             <Trash2 className="h-4 w-4" strokeWidth={2.5} />
-            {deleting ? "Removing..." : "Remove my dates"}
+            Remove my dates
           </Button>
         )}
       </form>

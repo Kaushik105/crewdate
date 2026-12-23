@@ -1,4 +1,4 @@
-import { and, eq, ne, sql } from "drizzle-orm";
+import { and, eq, isNull, ne, sql } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/db";
@@ -53,7 +53,12 @@ export async function PATCH(
 
   const db = getDb();
   const [event] = await db
-    .select({ id: events.id, slug: events.slug })
+    .select({
+      id: events.id,
+      slug: events.slug,
+      adminTokenHash: events.adminTokenHash,
+      hostParticipantId: events.hostParticipantId,
+    })
     .from(events)
     .where(eq(events.slug, slug))
     .limit(1);
@@ -146,6 +151,21 @@ export async function PATCH(
         pinHash: availabilities.pinHash,
       });
 
+    if (!event.hostParticipantId) {
+      const hostToken = readHostToken(cookieStore, slug);
+      const isHostCookieValid =
+        hostToken !== null &&
+        safeEqualHex(sha256Hex(hostToken), event.adminTokenHash);
+      if (isHostCookieValid) {
+        await db
+          .update(events)
+          .set({ hostParticipantId: existing.id })
+          .where(
+            and(eq(events.id, event.id), isNull(events.hostParticipantId))
+          );
+      }
+    }
+
     return NextResponse.json({
       participant: {
         id: updated.id,
@@ -187,6 +207,7 @@ export async function DELETE(
       id: events.id,
       slug: events.slug,
       adminTokenHash: events.adminTokenHash,
+      hostParticipantId: events.hostParticipantId,
     })
     .from(events)
     .where(eq(events.slug, slug))
@@ -218,9 +239,36 @@ export async function DELETE(
     editCookie.participantId === existing.id &&
     safeEqualHex(sha256Hex(editCookie.rawToken), existing.editTokenHash);
 
-  const isHost =
+  const isHostCookieValid =
     hostToken !== null &&
     safeEqualHex(sha256Hex(hostToken), event.adminTokenHash);
+
+  let isHostViaParticipant = false;
+  if (
+    !isHostCookieValid &&
+    event.hostParticipantId !== null &&
+    editCookie !== null &&
+    editCookie.participantId === event.hostParticipantId
+  ) {
+    const [hostParticipant] = await db
+      .select({ editTokenHash: availabilities.editTokenHash })
+      .from(availabilities)
+      .where(
+        and(
+          eq(availabilities.id, event.hostParticipantId),
+          eq(availabilities.eventId, event.id)
+        )
+      )
+      .limit(1);
+    isHostViaParticipant =
+      hostParticipant !== undefined &&
+      safeEqualHex(
+        sha256Hex(editCookie.rawToken),
+        hostParticipant.editTokenHash
+      );
+  }
+
+  const isHost = isHostCookieValid || isHostViaParticipant;
 
   if (!isOwner && !isHost) {
     return NextResponse.json(
@@ -233,6 +281,13 @@ export async function DELETE(
     await db
       .delete(availabilities)
       .where(and(eq(availabilities.id, existing.id), eq(availabilities.eventId, event.id)));
+
+    if (event.hostParticipantId === existing.id) {
+      await db
+        .update(events)
+        .set({ hostParticipantId: null })
+        .where(eq(events.id, event.id));
+    }
 
     const response = NextResponse.json({ deletedId: existing.id });
     if (isOwner) {

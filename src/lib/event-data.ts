@@ -19,6 +19,7 @@ export async function getEventPayloadBySlug(
       title: events.title,
       description: events.description,
       adminTokenHash: events.adminTokenHash,
+      hostParticipantId: events.hostParticipantId,
       createdAt: events.createdAt,
     })
     .from(events)
@@ -43,7 +44,7 @@ export async function getEventPayloadBySlug(
   const hostToken = readHostToken(cookieStore, slug);
   const editCookie = readEditCookie(cookieStore, slug);
 
-  const isHost =
+  const isHostCookieValid =
     hostToken !== null &&
     safeEqualHex(sha256Hex(hostToken), event.adminTokenHash);
 
@@ -57,6 +58,11 @@ export async function getEventPayloadBySlug(
       myParticipantId = matched.id;
     }
   }
+
+  const isHost =
+    isHostCookieValid ||
+    (event.hostParticipantId !== null &&
+      myParticipantId === event.hostParticipantId);
 
   // Strictly sanitize — never leak adminTokenHash, editTokenHash, or pinHash
   const participants: SanitizedParticipant[] = rows.map((row) => ({

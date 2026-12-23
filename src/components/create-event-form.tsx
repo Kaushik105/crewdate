@@ -36,10 +36,6 @@ const SHORT_NOTE_EXAMPLES = [
   },
 ] as const;
 
-export function hostClaimStorageKey(slug: string): string {
-  return `cd_host_claim_${slug}`;
-}
-
 export function CreateEventForm() {
   const router = useRouter();
   const [title, setTitle] = React.useState("");
@@ -74,19 +70,6 @@ export function CreateEventForm() {
         setError(data?.error ?? "Could not create event. Please try again.");
         setSubmitting(false);
         return;
-      }
-
-      // Store one-time host claim link in sessionStorage so the host banner can offer it
-      // without ever returning adminTokenHash or raw admin token in GET/RSC responses.
-      try {
-        if (data.hostClaimPath && data.slug) {
-          window.sessionStorage.setItem(
-            hostClaimStorageKey(data.slug),
-            data.hostClaimPath
-          );
-        }
-      } catch {
-        // Ignore storage failures in restricted webviews
       }
 
       router.push(`/e/${data.slug}`);

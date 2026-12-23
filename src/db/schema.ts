@@ -16,6 +16,7 @@ export const events = pgTable("events", {
   title: varchar("title", { length: 80 }).notNull(),
   description: varchar("description", { length: 200 }),
   adminTokenHash: varchar("admin_token_hash", { length: 64 }).notNull(),
+  hostParticipantId: uuid("host_participant_id"),
   createdAt: timestamp("created_at", { withTimezone: true })
     .defaultNow()
     .notNull(),
